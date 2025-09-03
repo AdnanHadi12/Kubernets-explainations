@@ -1,0 +1,66 @@
+clarify the basics
+1. Pod: Smallest unit in Kubernetes. A Pod = 1 or more containers running together. Pods run on Worker Nodes.
+2. Control Plane: The "brain" of Kubernetes (API server, controller manager, scheduler, etc.). It does not run Pods (except in very small test clusters like minikube).
+3. Worker Node: The “muscles” of Kubernetes. Worker nodes run Pods, handle container runtime, kubelet, and kube-proxy.
+
+The control plane decides what Pods should run, where, and how many.
+The worker nodes actually run them.
+
+In simple terms: 
+1. Controller Manager = Manager
+      Watches the company (cluster).
+      Makes sure employees (Pods) are always present as required.
+      If someone quits (Pod crashes), it hires a replacement (spins up new Pod).
+
+2. ClusterIP = Internal Mail System
+      Gives everyone a stable “email address” (service name / ClusterIP).
+      Even if an employee changes (Pod replaced), mail still reaches the right person (selector ensures mapping).
+
+3. Pod = Employee doing the actual task
+      Real work is done by the Pods (containers).
+      Employees can change, but the role (Service name/ClusterIP) stays the same.
+
+4. Worker Node = Office building
+      Employees (Pods) sit inside an office (Node).
+      One office can have many employees (many Pods).
+
+5. Control Plane = HQ / Management
+      Makes policies, assigns work, and ensures offices are staffed.
+      Does not do the actual tasks, but ensures they get done.
+
+6. Scheduler = HR Officer (Assigns new hires to offices)
+      Job: Decides which office (Node) a new employee (Pod) should work in.
+      Looks at: available desks (resources like CPU/RAM), office location, policies.
+      Example: “We need a new backend dev. Office 3 has free desks → assign them there.”
+
+7. etcd = Filing Cabinet (Company Records)
+      Job: Stores the entire company’s state (who works where, what jobs exist, what policies apply).
+      It’s a key-value database that holds the truth of the cluster.
+      Example: “In the filing cabinet we see 3 backend devs (Pods), 2 frontend devs, 1 office closed.”
+
+8. Kube-API Server = Reception Desk
+      Job: The front desk where all requests go in/out.
+      Employees, managers, even outsiders must go through reception.
+      Example:You tell reception: “Hire 3 more backend devs.” (kubectl apply deployment).
+      Reception records this in the filing cabinet (etcd).
+      Reception tells HR (Scheduler) and managers (Controllers) what needs to be done.
+      It’s the gateway / middleman between users and the cluster.
+
+9. Kubelet = Office Floor Manager
+      Runs on each office (Node).
+      Job: Makes sure employees (Pods) in that office are at their desks and working.
+      Talks to HQ (API server) regularly: “We have 3 employees here, 1 quit, please send another.”
+      Example: If Pod dies → kubelet notices → tells HQ → new hire is scheduled.
+
+10. Kube-proxy = Mail Room Clerk
+      Job: Handles all internal/external mail routing (networking).
+      Makes sure letters/packages (network traffic) always reach the right employee (Pod).
+      Works with ClusterIP/Services.
+      Example: Even if an employee moves desks (Pod IP changes), kube-proxy updates the mail routing table.
+
+11. runc = Employee’s Computer
+      Job: Actually runs the work environment for the employee.
+      It’s the low-level container runtime that creates containers inside Pods.
+      Example: When HQ says “hire new employee,” HR (scheduler) + Office Manager (kubelet) decide who and where. 
+      But runc is the actual PC installed on the desk so the employee (container) can start
+
